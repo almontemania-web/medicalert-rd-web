@@ -68,7 +68,8 @@ a { color: var(--azul); }
 .check input { margin-top: 3px; }
 
 /* Estado */
-.estado { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; text-transform: capitalize; white-space: nowrap; }
+.estado { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.estado::first-letter { text-transform: uppercase; }
 .estado-ok { background: #e7f4e8; color: var(--ok); }
 .estado-alerta { background: #fff3dd; color: var(--alerta); }
 .estado-peligro { background: #fde8e8; color: var(--rojo); }
@@ -134,3 +135,17 @@ a { color: var(--azul); }
 .campo input, .campo select { width: 100%; }
 .contenido > form { display: flex; flex-direction: column; gap: 12px; }
 .contenido > form > .btn, .contenido > .btn { width: 100%; }
+.aviso { padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+.aviso-error { background: #fde8e8; color: var(--rojo-osc); border: 1px solid #f5c2c2; }
+.aviso-ok { background: #e7f4e8; color: var(--ok); border: 1px solid #bfe0c1; }
+.aviso-info { background: #eaf2fb; color: var(--azul); border: 1px solid #c9dcf0; }
+.cargando { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 40px 0; color: var(--tenue); }
+.spinner { width: 20px; height: 20px; border: 3px solid var(--borde); border-top-color: var(--rojo); border-radius: 50%; animation: girar 0.8s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.tabla-admin { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tabla-admin th, .tabla-admin td { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+.tabla-admin th { color: var(--tenue); font-weight: 600; }
+.mini-fila { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 6px; align-items: end; }
+.tabla-scroll { overflow-x: auto; }
+.link-accion { background: none; border: 0; padding: 4px 0 0; color: var(--azul); font-weight: 600; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+.tabla-admin small { word-break: break-all; }

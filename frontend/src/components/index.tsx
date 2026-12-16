@@ -111,3 +111,14 @@ export function Pantalla({ titulo, volver, accion, tabs = true, children }: { ti
     </div>
   );
 }
+
+/** Mensaje de error, éxito o información. */
+export function Aviso({ tipo = "error", children }: { tipo?: "error" | "ok" | "info"; children: ReactNode }) {
+  if (!children) return null;
+  return <div className={`aviso aviso-${tipo}`} role={tipo === "error" ? "alert" : "status"}>{children}</div>;
+}
+
+/** Indicador de carga. */
+export function Cargando({ texto = "Cargando…" }: { texto?: string }) {
+  return <div className="cargando" role="status"><span className="spinner" aria-hidden />{texto}</div>;
+}

@@ -1,0 +1,13 @@
+{
+  "name": "medicalert-rd-web-backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "db:crear": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f ../database/medicalert_db.sql",
+    "db:probar": "node --env-file-if-exists=.env scripts/probar-conexion.mjs"
+  },
+  "dependencies": {
+    "pg": "8.13.1"
+  }
+}

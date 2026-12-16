@@ -1,7 +1,7 @@
 // Configuración leída de variables de entorno (ver backend/.env.example)
 function requerida(nombre: string): string {
   const v = process.env[nombre];
-  if (!v) throw new Error(`Falta la variable de entorno ${nombre}`);
+  if (!v) throw new Error(`Falta la variable de entorno ${nombre}. Copia backend/.env.example como backend/.env y complétala (ver README).`);
   return v;
 }
 

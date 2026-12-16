@@ -1,0 +1,19 @@
+# Despliegue de la versión beta en Render (un solo servicio: API + frontend compilado).
+# La base de datos es PostgreSQL en Neon: copiar su cadena de conexión en DATABASE_URL.
+services:
+  - type: web
+    name: medicalert-rd-web
+    runtime: node
+    plan: free
+    buildCommand: cd frontend && npm ci && npm run build && cd ../backend && npm ci --include=dev && npm run build
+    startCommand: cd backend && npm start
+    healthCheckPath: /api/salud
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PGCRYPTO_KEY
+        sync: false

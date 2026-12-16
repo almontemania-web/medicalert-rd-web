@@ -1,6 +1,6 @@
 # MedicAlert RD Web
 
-**Sistema de Perfil Médico de Emergencia con Código QR**
+**Sistema de Perfil Médico de Emergencia con Código QR — versión beta 0.6**
 
 Proyecto de la asignatura **Seminario de Proyecto II (ISW-411)**, Universidad Abierta para Adultos (UAPA), 2026.
 
@@ -10,31 +10,32 @@ En una emergencia, el personal de socorro no tiene acceso inmediato a la informa
 
 El usuario también puede activar un **botón SOS** que envía su ubicación a sus contactos de emergencia por WhatsApp o SMS desde su propio teléfono.
 
-### Funcionalidades de esta versión
+## Estado de la beta
 
-- Registro e inicio de sesión con JWT y contraseñas cifradas con bcrypt.
-- Perfil médico: tipo de sangre, alergias, condiciones crónicas, medicamentos y ARS.
-- Selección de los datos visibles en la ficha pública.
-- Hasta cinco contactos de emergencia con prioridad.
-- Credencial con código QR, revocable y regenerable.
-- Ficha pública de emergencia con bitácora de cada acceso.
-- Botón SOS con geolocalización del navegador, enviado por WhatsApp o SMS.
-- Panel administrativo básico: gestión de usuarios y consulta de la bitácora.
+| Funcionalidad | Historias | Estado |
+|---|---|---|
+| Registro e inicio de sesión (JWT, bcrypt) | HU-01, HU-02 | ✅ Completa |
+| Perfil médico con alergias, condiciones y medicamentos | HU-03, HU-11 | ✅ Completa |
+| Datos visibles en la ficha pública | HU-04 | ✅ Completa (ARS y médico; por elemento, pendiente en la interfaz) |
+| Credencial QR | HU-05 | ✅ Completa |
+| Ficha pública de emergencia sin sesión | HU-06 | ✅ Completa |
+| Bitácora de accesos al QR | HU-07 | ✅ Completa |
+| Contactos de emergencia: crear, listar, editar y eliminar (máx. 5) | HU-08, HU-11 | ✅ Completa |
+| Alerta SOS por WhatsApp o SMS con ubicación | HU-09 | ✅ Completa |
+| Revocar y regenerar el QR | HU-10 | ✅ Completa |
+| Administración de usuarios | HU-12 | ✅ Completa |
+| Bitácora para el administrador | HU-13 | ✅ Completa |
 
-### Fuera del alcance de esta versión
-
-App nativa (Android/iOS), notificaciones push, pasarela de SMS pagada, recordatorios de medicamentos, integración con el Sistema 9-1-1, validación de personal de salud y pagos.
+Bugs conocidos y riesgos: ver el informe de avance técnico de la Semana 6.
 
 ## Stack tecnológico
 
 | Capa | Tecnología | Despliegue / herramienta |
 |---|---|---|
-| Frontend | React 18 + TypeScript (Vite), qrcode.react | Vercel (plan gratuito) |
-| Backend | Node.js 20 + Express + TypeScript (API REST), JWT, bcrypt, Zod, Helmet, express-rate-limit | Render (plan gratuito) |
-| Base de datos | PostgreSQL 16 con pgcrypto, Prisma (ORM y migraciones) | Neon (plan gratuito), DBeaver |
-| Gestión | Git, GitHub y GitHub Actions | Trello (tablero Scrum) |
-
-Todas las herramientas son de código abierto o se usan en su plan gratuito: **costo en licencias RD$0**.
+| Frontend | React 18 + TypeScript (Vite), React Router, qrcode.react | Servido por el backend |
+| Backend | Node.js 20 + Express + TypeScript (API REST), JWT, bcryptjs, Zod, Helmet, express-rate-limit | Render (plan gratuito) |
+| Base de datos | PostgreSQL 16 con pgcrypto, acceso con node-postgres (`pg`) | Neon (plan gratuito), DBeaver |
+| Gestión | Git, GitHub | Trello (tablero Scrum) |
 
 ## Integrante
 
@@ -44,82 +45,116 @@ Todas las herramientas son de código abierto o se usan en su plan gratuito: **c
 
 Proyecto individual.
 
+## Instalación y ejecución local
+
+Requisitos: Node.js 20 o superior y PostgreSQL 16 (local o una base gratuita en [Neon](https://neon.tech)).
+
+```bash
+# 1. Crear la base de datos con tablas y datos de prueba
+createdb medicalert
+psql -d medicalert -f database/medicalert_db.sql
+
+# 2. Configurar y compilar el backend
+cd backend
+cp .env.example .env        # editar DATABASE_URL, JWT_SECRET y PGCRYPTO_KEY
+npm install
+npm run build
+
+# 3. Compilar el frontend
+cd ../frontend
+npm install
+npm run build
+
+# 4. Iniciar (API + aplicación en el mismo servidor)
+cd ../backend
+npm start                   # abre http://localhost:4000
+```
+
+> **Importante:** `PGCRYPTO_KEY` debe ser `clave-solo-para-pruebas` para poder leer los datos cifrados del script de prueba.
+
+Para desarrollar con recarga automática: `npm run dev` en `backend/` y en `frontend/` (el frontend en http://localhost:5173 redirige `/api` al puerto 4000).
+
+### Cuentas de prueba
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Titular | maria.rodriguez@ejemplo.com | Clave#2026 |
+| Titular | jose.perez@ejemplo.com | Clave#2026 |
+| Administrador | admin@medicalert.do | Admin#2026 |
+
+También se puede crear una cuenta nueva desde «Regístrate».
+
+### Pruebas automáticas
+
+```bash
+cd backend
+npm run build
+npm test        # 13 pruebas de extremo a extremo de la API contra la base de datos
+```
+
+## Despliegue
+
+El archivo [`render.yaml`](render.yaml) configura un solo servicio en Render que compila el frontend y el backend. Solo hay que crear la base en Neon, ejecutar `database/medicalert_db.sql` y cargar `DATABASE_URL` y `PGCRYPTO_KEY` como variables de entorno. Render debe usar HTTPS: la ubicación del botón SOS solo funciona en conexiones seguras.
+
 ## Arquitectura
 
-**Patrón:** arquitectura en capas cliente-servidor.
-
-- **Presentación (frontend):** aplicación React de una sola página (SPA), organizada en componentes, páginas, servicios y hooks.
-- **Lógica (backend):** API REST en Express con patrón **MVC por capas**: rutas → controladores → servicios → acceso a datos (Prisma). Los middlewares centralizan la autenticación, la validación y el límite de peticiones.
-- **Datos:** PostgreSQL en Neon, con los campos sensibles cifrados (pgcrypto), en cumplimiento de la Ley núm. 172-13 de protección de datos personales.
+**Patrón:** arquitectura en capas cliente-servidor, con **MVC por capas** en el backend.
 
 ```
-Usuario (navegador) ──HTTPS──► Frontend React (Vercel)
-                                     │  REST / JSON
-                                     ▼
-                              API Express (Render)
-                     rutas → controladores → servicios → Prisma
-                                     │  SQL
-                                     ▼
-                           PostgreSQL 16 (Neon)
+Navegador (React SPA) ──HTTPS / JSON──► API Express
+                                          routes → controllers → services → models (SQL)
+                                          middlewares: JWT, roles, Zod, límite de peticiones
+                                                         │
+                                                         ▼
+                                     PostgreSQL 16 (pgcrypto, 8 tablas en 3FN)
 ```
 
-**Justificación:** separar la presentación, la lógica y los datos permite cambiar o probar una capa sin afectar a las demás. Usar TypeScript en todas las capas facilita que una sola persona avance rápido, y el patrón MVC por capas en el backend aísla la lógica de negocio de las rutas, lo que simplifica las pruebas. El diagrama completo está en [`docs/Arquitectura_MedicAlert_RD.pdf`](docs/Arquitectura_MedicAlert_RD.pdf).
+El diagrama completo está en [`docs/Arquitectura_MedicAlert_RD.pdf`](docs/Arquitectura_MedicAlert_RD.pdf) y el diagrama entidad-relación en [`docs/DER_MedicAlert_RD.png`](docs/DER_MedicAlert_RD.png).
+
+### API REST
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/api/auth/registro` | Crear cuenta |
+| POST | `/api/auth/login` | Iniciar sesión (devuelve JWT) |
+| GET | `/api/auth/yo` | Usuario de la sesión |
+| GET / PUT | `/api/perfil` | Consultar / guardar el perfil médico |
+| GET / POST | `/api/contactos` | Listar / crear contactos |
+| PUT / DELETE | `/api/contactos/:id` | Editar / eliminar un contacto |
+| GET | `/api/credencial` | Token QR activo y últimos accesos |
+| POST | `/api/credencial/regenerar` | Revocar el QR y generar uno nuevo |
+| GET | `/api/ficha/:token` | Ficha pública de emergencia (sin sesión) |
+| GET | `/api/admin/usuarios` | Listar usuarios (admin) |
+| PATCH | `/api/admin/usuarios/:id` | Activar o desactivar una cuenta (admin) |
+| GET | `/api/admin/accesos` | Bitácora de accesos (admin) |
 
 ## Estructura de carpetas
 
 ```
 medicalert-rd-web/
-├── frontend/
-│   └── src/
-│       ├── components/   # Componentes reutilizables (formularios, tarjetas, QR)
-│       ├── pages/        # Pantallas: login, perfil, contactos, credencial, ficha, SOS, admin
-│       ├── services/     # Llamadas a la API REST
-│       ├── hooks/        # Hooks personalizados (sesión, geolocalización)
-│       └── types/        # Tipos e interfaces de TypeScript
+├── frontend/src/
+│   ├── components/   # AppBar, Card, Boton, CampoTexto, Estado, Aviso, pestañas…
+│   ├── pages/        # Acceso, Panel, Perfil, Contactos, Emergencia (QR, ficha, SOS), Admin
+│   ├── services/     # Cliente de la API y validaciones
+│   ├── hooks/        # Estado global con sesión persistente, geolocalización
+│   └── types/        # Tipos de TypeScript
 ├── backend/
 │   ├── src/
-│   │   ├── routes/       # Definición de endpoints
-│   │   ├── controllers/  # Reciben la petición y devuelven la respuesta
+│   │   ├── routes/       # Endpoints
+│   │   ├── controllers/  # Petición y respuesta HTTP
 │   │   ├── services/     # Lógica de negocio
-│   │   ├── models/       # Acceso a datos con Prisma
-│   │   ├── middlewares/  # Autenticación JWT, validación con Zod, límite de peticiones
-│   │   └── utils/        # Funciones auxiliares (tokens, cifrado)
-│   └── prisma/           # Esquema y migraciones de la base de datos
-├── docs/                 # Arquitectura, backlog y documentación del curso
-└── README.md
+│   │   ├── models/       # Consultas SQL parametrizadas
+│   │   ├── middlewares/  # JWT, roles, validación y errores
+│   │   └── utils/        # Configuración, conexión, esquemas Zod
+│   ├── tests/            # Pruebas de extremo a extremo de la API
+│   └── scripts/          # Prueba de conexión a la base de datos
+├── database/             # Script de creación con datos de prueba
+├── docs/                 # Arquitectura, DER, backlog, mapa de navegación y capturas
+└── render.yaml           # Despliegue en Render
 ```
 
-## Base de datos
+## Historial
 
-PostgreSQL 16 con 8 tablas normalizadas hasta la 3FN: `usuarios`, `perfiles_medicos`, `alergias`, `condiciones_cronicas`, `medicamentos`, `contactos_emergencia`, `tokens_qr` y `accesos_qr`.
-
-- Script de creación con datos de prueba: [`database/medicalert_db.sql`](database/medicalert_db.sql)
-- Diagrama entidad-relación: [`docs/DER_MedicAlert_RD.png`](docs/DER_MedicAlert_RD.png) ([PDF](docs/DER_MedicAlert_RD.pdf))
-
-```bash
-# Crear la base de datos (local o Neon)
-psql "postgresql://usuario:clave@host/medicalert" -f database/medicalert_db.sql
-
-# Probar la conexión desde el backend
-cd backend && npm install
-echo 'DATABASE_URL=postgresql://usuario:clave@host/medicalert' > .env
-npm run db:probar
-```
-
-## Prototipo navegable
-
-Aplicación React con 10 pantallas conectadas por navegación real (React Router, patrón Stack + Tabs): inicio de sesión, registro, panel, perfil médico, edición del perfil, contactos, nuevo contacto, credencial QR, ficha pública de emergencia y alerta SOS. Mapa de navegación: [`docs/mapa_navegacion.png`](docs/mapa_navegacion.png). Capturas: [`docs/capturas/`](docs/capturas).
-
-```bash
-cd frontend
-npm install
-npm run dev      # http://localhost:5173
-npm run build    # genera frontend/dist
-```
-
-Para entrar, use cualquier contraseña con el correo de prueba `maria.rodriguez@ejemplo.com`. En esta etapa los datos provienen de `src/services/datosPrueba.ts`, que replica los registros de prueba de la base de datos; la conexión con la API REST se implementa en la siguiente fase.
-
-## Estado del proyecto
-
-- **Semana 3:** estructura configurada tras la clínica técnica. Backlog ajustado en [`docs/backlog.md`](docs/backlog.md).
-- **Semana 4:** base de datos diseñada, creada y probada; prototipo navegable con 10 pantallas.
+- **Semana 3:** estructura configurada tras la clínica técnica. Backlog en [`docs/backlog.md`](docs/backlog.md).
+- **Semana 4:** base de datos diseñada y creada; prototipo navegable de 10 pantallas.
+- **Semana 6:** versión beta 0.6. API REST conectada a PostgreSQL, sesión persistente, CRUD de perfil y contactos, credencial QR real, ficha pública con bitácora y panel de administración. Capturas en [`docs/capturas/beta`](docs/capturas/beta).

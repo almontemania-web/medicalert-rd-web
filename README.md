@@ -89,8 +89,37 @@ medicalert-rd-web/
 └── README.md
 ```
 
+## Base de datos
+
+PostgreSQL 16 con 8 tablas normalizadas hasta la 3FN: `usuarios`, `perfiles_medicos`, `alergias`, `condiciones_cronicas`, `medicamentos`, `contactos_emergencia`, `tokens_qr` y `accesos_qr`.
+
+- Script de creación con datos de prueba: [`database/medicalert_db.sql`](database/medicalert_db.sql)
+- Diagrama entidad-relación: [`docs/DER_MedicAlert_RD.png`](docs/DER_MedicAlert_RD.png) ([PDF](docs/DER_MedicAlert_RD.pdf))
+
+```bash
+# Crear la base de datos (local o Neon)
+psql "postgresql://usuario:clave@host/medicalert" -f database/medicalert_db.sql
+
+# Probar la conexión desde el backend
+cd backend && npm install
+echo 'DATABASE_URL=postgresql://usuario:clave@host/medicalert' > .env
+npm run db:probar
+```
+
+## Prototipo navegable
+
+Aplicación React con 10 pantallas conectadas por navegación real (React Router, patrón Stack + Tabs): inicio de sesión, registro, panel, perfil médico, edición del perfil, contactos, nuevo contacto, credencial QR, ficha pública de emergencia y alerta SOS. Mapa de navegación: [`docs/mapa_navegacion.png`](docs/mapa_navegacion.png). Capturas: [`docs/capturas/`](docs/capturas).
+
+```bash
+cd frontend
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # genera frontend/dist
+```
+
+Para entrar, use cualquier contraseña con el correo de prueba `maria.rodriguez@ejemplo.com`. En esta etapa los datos provienen de `src/services/datosPrueba.ts`, que replica los registros de prueba de la base de datos; la conexión con la API REST se implementa en la siguiente fase.
+
 ## Estado del proyecto
 
-Estructura configurada tras la **clínica técnica de la Semana 3**. En la Semana 4 se inicia el desarrollo con el diseño de la base de datos.
-
-El backlog ajustado está en [`docs/backlog.md`](docs/backlog.md).
+- **Semana 3:** estructura configurada tras la clínica técnica. Backlog ajustado en [`docs/backlog.md`](docs/backlog.md).
+- **Semana 4:** base de datos diseñada, creada y probada; prototipo navegable con 10 pantallas.
